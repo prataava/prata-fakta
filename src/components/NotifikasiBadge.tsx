@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 // Lencana notifikasi di Header (Gelombang B2-D, E1).
 // Membaca jumlah belum dibaca dari /api/notifikasi/jumlah saat
@@ -10,11 +11,17 @@ import { Bell } from "lucide-react";
 // ada) → tidak tampil (bukan angka palsu). Mengikuti pola
 // AuthArea: semua pembacaan waktu/state di useEffect agar tidak
 // menghalangi prerender shell statis (cacheComponents).
+// HANYA bila ada sesi login (temuan audit 29 Nov 2026): tamu
+// sebelumnya memicu fetch + 401 di konsol setiap halaman, tiap
+// 60 detik, tanpa hasil — kini getSession lokal (tanpa jaringan)
+// menjadi pagarnya, dan onAuthStateChange menyalakan polling
+// saat pengguna masuk tanpa reload.
 export default function NotifikasiBadge() {
   const [jumlah, setJumlah] = useState<number | null>(null);
 
   useEffect(() => {
     let batal = false;
+    const supabase = createClient();
     async function muat() {
       try {
         const res = await fetch("/api/notifikasi/jumlah", {
@@ -39,11 +46,33 @@ export default function NotifikasiBadge() {
         if (!batal) setJumlah(null);
       }
     }
-    void muat();
-    const timer = setInterval(() => void muat(), 60_000);
+    let timer: ReturnType<typeof setInterval> | null = null;
+    function mulai() {
+      if (timer !== null) return;
+      void muat();
+      timer = setInterval(() => void muat(), 60_000);
+    }
+    function berhenti() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (!batal) setJumlah(null);
+    }
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!batal && data.session) mulai();
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_e, sesi) => {
+        if (batal) return;
+        if (sesi) mulai();
+        else berhenti();
+      },
+    );
     return () => {
       batal = true;
-      clearInterval(timer);
+      berhenti();
+      listener.subscription.unsubscribe();
     };
   }, []);
 

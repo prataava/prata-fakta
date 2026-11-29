@@ -47,6 +47,18 @@
 //      error (alasan resmi dok Next). Produksi TIDAK punya
 //      unsafe-eval. Baterai uji-tahap13b menegaskan header produksi
 //      bebas unsafe-inline (script-src) dan unsafe-eval.
+//   5. ADSENSE (29 Nov 2026 — temuan audit live): skrip verifikasi
+//      AdSense (`pagead2.googlesyndication.com`, dipasang di
+//      layout.tsx) + iframe iklan (`googleads.g.doubleclick.net`,
+//      `tpc.googlesyndication.com`) DIIZINKAN di script-src /
+//      frame-src / connect-src. Sebelum ini CSP memblokir
+//      adsbygoogle.js di SEMUA halaman (console error di setiap
+//      muat) — iklan tidak bisa tayang dan verifikasi AdSense
+//      berisiko gagal. `frame-ancestors 'none'` TIDAK berubah:
+//      itu melarang situs LAIN membingkai PRATA FAKTA, bukan
+//      iklan membingkai dirinya sendiri. Kode AdSense sendiri
+//      (script di layout.tsx, ads.txt) TIDAK disentuh — hanya
+//      CSP yang membukakan jalurnya.
 import { randomUUID } from "node:crypto";
 
 /** Nonce acak per request (UUID v4 → base64, hanya [A-Za-z0-9+/=]). */
@@ -92,13 +104,22 @@ export interface OpsiHeaderCsp {
  * Murni (deterministik per argumen) — dipakai proxy + diuji unit.
  */
 export function buatHeaderCsp(nonce: string, opsi: OpsiHeaderCsp = {}): string {
+  // AdSense (temuan audit 29 Nov 2026 — lihat pengecualian (5)):
+  // skrip + iframe + koneksi iklan Google. Tanpa ini adsbygoogle.js
+  // diblokir CSP di semua halaman.
+  const ADSENSE_SKIRP = "https://pagead2.googlesyndication.com";
+  const ADSENSE_BINGKAI =
+    "https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com";
+  const ADSENSE_KONEKSI =
+    "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net";
   const connectSrc = opsi.supabaseOrigin
-    ? `'self' ${opsi.supabaseOrigin} wss://${new URL(opsi.supabaseOrigin).hostname}`
-    : `'self' https: wss:`;
+    ? `'self' ${opsi.supabaseOrigin} wss://${new URL(opsi.supabaseOrigin).hostname} ${ADSENSE_KONEKSI}`
+    : `'self' https: wss: ${ADSENSE_KONEKSI}`;
   const skrip = [
     "script-src",
     "'self'",
     `'nonce-${nonce}'`,
+    ADSENSE_SKIRP,
     // TANPA 'strict-dynamic' (dicabut 16 Nov 2026, pasca-live):
     // 'strict-dynamic' membuat 'self' DIABAIKAN untuk script-src,
     // sehingga skrip chunk Next.js HARUS membawa nonce. Namun chunk
@@ -136,7 +157,10 @@ export function buatHeaderCsp(nonce: string, opsi: OpsiHeaderCsp = {}): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    // AdSense menayangkan iklan dalam iframe dari origin ini
+    // (pengecualian (5)); 'none' sebelumnya memblokir SEMUA
+    // iframe iklan. frame-ancestors tetap 'none' (di atas).
+    `frame-src ${ADSENSE_BINGKAI}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "upgrade-insecure-requests",

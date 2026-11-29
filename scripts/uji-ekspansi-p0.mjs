@@ -12,7 +12,6 @@ import { tentukanKeputusanVerifikasi } from "../src/lib/ai/verification.ts";
 import { hitungFactScore } from "../src/lib/fact-score.ts";
 
 const DIR_REPO = new URL("../", import.meta.url).pathname;
-const DIR_SRC = path.join(DIR_REPO, "src");
 const DIR_MIGRASI = path.join(DIR_REPO, "supabase/migrations");
 
 let gagal = 0;

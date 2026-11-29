@@ -214,9 +214,14 @@ self.addEventListener("install", (event) => {
       );
       // Beri tahu halaman yang terbuka: versi baru terpasang
       // (dipakai BannerPembaruan untuk menampilkan banner).
+      // HANYA klien yang SUDAH dikontrol SW lama (tanpa
+      // includeUncontrolled): pada instal PERTAMA tidak ada
+      // klien yang terkontrol, jadi tidak ada yang diberi tahu
+      // — sebelumnya includeUncontrolled:true membuat SETIAP
+      // kunjungan pertama menampilkan "Versi baru tersedia"
+      // padahal tidak ada versi lama (temuan audit 29 Nov 2026).
       const semua = await self.clients.matchAll({
         type: "window",
-        includeUncontrolled: true,
       });
       for (const klien of semua) {
         klien.postMessage({ type: "SW_BARU" });

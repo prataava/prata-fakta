@@ -69,7 +69,10 @@ const KAMUS_ID = {
   "auth.saya": "Saya",
   "auth.keluar": "Keluar",
   // Cari (halaman /cari + SearchBar)
-  "cari.placeholder": "Cari berita, topik, atau sumber…",
+  // Placeholder DIPENDEKKAN (audit 29 Nov 2026): "Cari berita,
+  // topik, atau sumber…" terpotong jadi "…atau su…" di input
+  // header desktop (±208px). Label aksesibel tetap lengkap.
+  "cari.placeholder": "Cari berita atau topik…",
   "cari.tombol": "Cari",
   "cari.label": "Cari berita, topik, atau sumber",
   "cari.tidakAdaHasilJudul": "Tidak ada hasil",
@@ -155,7 +158,7 @@ const KAMUS_EN: Record<KunciBahasa, string> = {
   "auth.daftar": "Sign up",
   "auth.saya": "Account",
   "auth.keluar": "Sign out",
-  "cari.placeholder": "Search news, topics, or sources…",
+  "cari.placeholder": "Search news or topics…",
   "cari.tombol": "Search",
   "cari.label": "Search news, topics, or sources",
   "cari.tidakAdaHasilJudul": "No results",

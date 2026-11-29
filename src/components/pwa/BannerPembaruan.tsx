@@ -86,7 +86,10 @@ export default function BannerPembaruan() {
         left: "50%",
         bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
         transform: "translateX(-50%)",
-        zIndex: 60,
+        // Di atas dock bawah seluler (z-index 9999, .prata-glass-dock):
+        // sebelumnya z 60 membuat banner tertutup dock dan hanya
+        // secuil "Versi" yang mengintip (temuan audit 29 Nov 2026).
+        zIndex: 10000,
         display: "flex",
         alignItems: "center",
         gap: "0.75rem",

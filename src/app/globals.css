@@ -2549,6 +2549,25 @@ td details summary {
 /* ---------- Command Palette (Worker C — P0) ---------- */
 /* Tombol pemicu di header: ikon + hint "Ctrl+K" di desktop,
  * ikon saja di seluler (hint disembunyikan <768px). */
+/* Banner pembaruan SW (BannerPembaruan.tsx): di layar kecil harus
+ * mengambang DI ATAS dock bawah (68px + 10px jarak bawah), bukan
+ * di baliknya — dock tampil sampai 1023px. z-index 10000 sudah
+ * dipasang inline di komponen (di atas dock z 9999). */
+@media (max-width: 1023px) {
+  .banner-pembaruan {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+/* Tombol palette disembunyikan <768px (temuan audit 29 Nov 2026):
+ * di seluler ikonnya (kaca pembesar) identik dengan TombolCari di
+ * sebelahnya — pengguna tidak bisa membedakan keduanya. Palette
+ * tetap tersedia di desktop (ikon + Ctrl+K) dan lewat pintasan
+ * keyboard; pencarian seluler sudah ditangani TombolCari. */
+@media (max-width: 767px) {
+  .tombol-palette {
+    display: none;
+  }
+}
 .tombol-palette {
   color: var(--ink-2);
   gap: 6px;

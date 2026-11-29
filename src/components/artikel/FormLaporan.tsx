@@ -32,8 +32,12 @@ export default function FormLaporan({
   // onTutup dari induk berupa arrow inline (identitas berubah tiap
   // render) — simpan di ref agar efek fokus hanya jalan sekali
   // saat mount, bukan mengulang + mengembalikan fokus tiap render.
+  // Ditulis di effect, BUKAN saat render (lint react-hooks:
+  // akses ref saat render bisa membuat komponen tidak update).
   const tutupRef = useRef(onTutup);
-  tutupRef.current = onTutup;
+  useEffect(() => {
+    tutupRef.current = onTutup;
+  });
 
   useEffect(() => {
     // Fokus masuk ke dialog saat dibuka; simpan pemicu agar fokus
@@ -51,7 +55,6 @@ export default function FormLaporan({
       document.removeEventListener("keydown", saatTombol);
       pemicuRef.current?.focus();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

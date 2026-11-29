@@ -315,6 +315,12 @@ console.log("\n--- (G) CSP ---");
   cek("CSP produksi: script-src TANPA 'strict-dynamic'", !skripProd.includes("'strict-dynamic'"));
   cek("CSP produksi: script-src berisi 'self' (izinkan chunk same-origin)", /(^|\s)'self'(\s|;|$)/.test(skripProd));
   cek("CSP produksi: script-src TANPA unsafe-inline", !skripProd.includes("unsafe-inline"));
+  // AdSense (29 Nov 2026 — temuan audit live): skrip verifikasi
+  // AdSense + iframe iklan HARUS diizinkan, kalau tidak
+  // adsbygoogle.js diblokir di semua halaman dan iklan mati.
+  cek("CSP produksi: script-src mengizinkan AdSense (pagead2.googlesyndication.com)", skripProd.includes("https://pagead2.googlesyndication.com"));
+  cek("CSP produksi: frame-src mengizinkan iframe iklan AdSense", prod.includes("frame-src https://googleads.g.doubleclick.net") && prod.includes("https://tpc.googlesyndication.com"));
+  cek("CSP produksi: frame-ancestors tetap 'none' (bukan frame-src)", prod.includes("frame-ancestors 'none'"));
   cek("CSP produksi: TANPA unsafe-eval di mana pun", !prod.includes("unsafe-eval"));
   for (const d of [
     "default-src 'self'", "style-src 'self'", "img-src 'self' https: data: blob:",

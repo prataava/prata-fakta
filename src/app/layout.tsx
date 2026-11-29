@@ -74,9 +74,10 @@ export const metadata: Metadata = {
 };
 
 // PWA (P3-1): warna tema bilah browser/sistem — sama dengan
-// theme_color manifest dan latar aurora Plasma (#050b12, spek §2).
+// theme_color manifest (#080D18). Latar aurora Plasma (#050b12,
+// spek §2) tetap dipakai latar halaman di CSS.
 export const viewport: Viewport = {
-  themeColor: "#050b12",
+  themeColor: "#080D18",
 };
 
 /** Skrip tema anti-kedip: dipasang sebelum render agar tema tersimpan

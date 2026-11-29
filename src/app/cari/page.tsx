@@ -402,17 +402,18 @@ export default async function Cari({
             <HasilCari filter={filter} bahasa={bahasa} />
           </Suspense>
         ) : (
-          // Empty state BERSARAN (Fase 4, ala Raycast): saran topik
-          // dari kategori nyata + pencarian terakhir perangkat +
-          // pintasan ke arsip/kategori — bukan kotak kosong.
+          // Empty state BERSARAN (Fase 4, ala Raycast): EmptyState
+          // kamus P3-3 (cari.masukkanKataKunciJudul/Pesan, bahasa
+          // server via getBahasa) + saran topik dari kategori nyata
+          // + pencarian terakhir perangkat + pintasan ke
+          // arsip/kategori — bukan kotak kosong.
           <div className={gaya.panelSaran}>
             <Reveal>
-              <h2 className={gaya.judulPanel}>Mulai dari topik</h2>
-              <p className={gaya.subPanel}>
-                Pilih kategori untuk mencari beritanya, atau ketik kata
-                kunci di kotak atas. Pencarian terakhir Anda tersimpan
-                di perangkat ini.
-              </p>
+              <EmptyState
+                judul={t(bahasa, "cari.masukkanKataKunciJudul")}
+                pesan={t(bahasa, "cari.masukkanKataKunciPesan")}
+                bahasa={bahasa}
+              />
             </Reveal>
             <div className={gaya.chipWrap}>
               {KATEGORI_UTAMA.map((k) => (
