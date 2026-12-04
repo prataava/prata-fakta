@@ -63,7 +63,7 @@ on:
   schedule:
     # Pipeline editorial setiap 2 jam (dinaikkan dari 6 jam pada
     # 16 Nov 2026 atas permintaan pemilik — draf cepat terisi).
-    - cron: "0 */2 * * *"
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       limit:
