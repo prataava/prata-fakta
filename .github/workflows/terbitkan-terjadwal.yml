@@ -48,7 +48,7 @@ name: Terbitkan Terjadwal PRATA FAKTA
 on:
   schedule:
     # Terbitkan artikel terjadwal setiap jam.
-    - cron: "0 * * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 concurrency:
